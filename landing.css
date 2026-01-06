@@ -1,0 +1,195 @@
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f9fafb;
+}
+
+/* ================= NAVBAR ================= */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 40px;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: bold;
+  color: #7c3aed;
+}
+
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 25px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+}
+
+/* Hamburger */
+#nav-toggle { display: none; }
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+}
+.hamburger span {
+  width: 26px;
+  height: 3px;
+  background: #333;
+}
+
+/* ================= HERO ================= */
+.hero-carousel {
+  position: relative;
+}
+.carousel-img {
+  height: 520px;
+  object-fit: cover;
+}
+.hero-carousel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+}
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.hero-overlay h1 { font-size: 48px; }
+.hero-overlay p { font-size: 20px; margin: 15px 0; }
+.hero-overlay button {
+  padding: 14px 30px;
+  background: #7c3aed;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+}
+.hero-overlay button:hover { background: #5b21b6; }
+
+/* ================= TEMPLATES ================= */
+.templates-preview {
+  padding: 80px 40px;
+}
+.templates-preview h2 {
+  text-align: center;
+  font-size: 32px;
+  margin-bottom: 40px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+}
+.card {
+  background: white;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+
+  /* fade-in + scale animation */
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.card.show {
+  opacity: 1;
+  transform: scale(1);
+}
+.card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+.card p {
+  padding: 10px 15px;
+  font-weight: bold;
+  text-align: center;
+}
+.card button {
+  display: block;
+  margin: 10px auto 15px auto;
+  padding: 10px 20px;
+  background: #7c3aed;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.card button:hover { background: #5b21b6; }
+
+/* ================= ABOUT ================= */
+.about-section {
+  padding: 90px 40px;
+  background: linear-gradient(180deg,#ffffff,#f1f5f9);
+}
+.about-container {
+  max-width: 1100px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+  align-items: center;
+}
+.about-text h2 { font-size: 34px; margin-bottom: 20px; }
+.about-text p { font-size: 17px; line-height: 1.7; margin-bottom: 15px; color: #4b5563; }
+.about-image img { width: 100%; border-radius: 18px; box-shadow: 0 25px 60px rgba(0,0,0,0.25); }
+
+/* fade-in animation for About section */
+.hidden-left, .hidden-right {
+  opacity: 0;
+  transform: scale(0.95);
+  transition: all 0.8s ease;
+}
+.hidden-left.show, .hidden-right.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 768px) {
+  .hamburger { display: flex; }
+  .nav-links {
+    position: absolute;
+    top: 70px;
+    right: 40px;
+    flex-direction: column;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  #nav-toggle:checked ~ .nav-links {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .cards { grid-template-columns: 1fr; }
+  .about-container { grid-template-columns: 1fr; text-align: center; }
+}
+

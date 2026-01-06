@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PixelForge | Templates</title>
+  <link rel="stylesheet" href="./templates.css">
+</head>
+<body>
+
+  <!-- Navbar
+  <nav class="navbar">
+    <h2 class="logo">PixelForge</h2>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="login.html">Login</a></li>
+    </ul>
+  </nav> -->
+
+  <nav class="navbar">
+  <h2 class="logo">PixelForge</h2>
+
+  <!-- Hamburger -->
+  <div class="hamburger" id="hamburger">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="templates.html">Templates</a></li>
+    <li><a href="login.html">Login</a></li>
+  </ul>
+</nav>
+
+
+  <h1 class="heading">Choose a Template</h1>
+
+  <!-- Templates Grid (DYNAMIC) -->
+  <section class="templates-grid" id="templatesGrid">
+    <!-- Cards will be injected by JS -->
+  </section>
+  
+<script>
+  const hamburger = document.getElementById("hamburger");
+  const navLinks = document.getElementById("navLinks");
+
+  hamburger.addEventListener("click", () => {
+    hamburger.classList.toggle("active");
+    navLinks.classList.toggle("show");
+  });
+</script>
+
+  <script src="./templates.js"></script>
+</body>
+</html>
+

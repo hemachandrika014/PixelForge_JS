@@ -1,0 +1,57 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login | PixelForge</title>
+  <link rel="stylesheet" href="./login.css">
+</head>
+<body>
+
+  <div class="auth-container">
+    <h2>Login to PixelForge</h2>
+
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="login()">Login</button>
+
+    <p>Don’t have an account? <a href="./signup.html">Sign up</a></p>
+  </div>
+
+  <script src="./auth.js"></script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login | PixelForge</title>
+  <link rel="stylesheet" href="./login.css">
+</head>
+<body>
+
+  <div class="auth-container">
+    <h2>Login to PixelForge</h2>
+
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="login()">Login</button>
+
+    <button onclick="googleLogin()" class="google-btn">
+      Continue with Google
+    </button>
+
+    <p>Don’t have an account? <a href="./signup.html">Sign up</a></p>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+  <script src="./firebase.js"></script>
+  <script src="./auth.js"></script>
+</body>
+</html>
+

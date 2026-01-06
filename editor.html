@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PixelForge | Editor</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&family=Montserrat&family=Roboto&family=Playfair+Display&family=Pacifico&family=Lobster&display=swap" rel="stylesheet">
+
+  <!-- Editor CSS -->
+  <link rel="stylesheet" href="./editor.css">
+
+  <!-- html2canvas & jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ================= TOP BAR ================= -->
+<header class="toolbar">
+  <h2 class="logo">PixelForge</h2>
+
+  <div class="tools">
+    <button id="addTextBtn">Text</button>
+    <button id="addImageBtn">Image</button>
+
+    <!-- Shapes -->
+    <select id="shapeSelect">
+      <option value="">Shapes</option>
+      <option value="rectangle">Rectangle</option>
+      <option value="circle">Circle</option>
+      <option value="triangle">Triangle</option>
+      <option value="line">Line</option>
+      <option value="rounded">Rounded Box</option>
+    </select>
+
+    <!-- Text Controls -->
+    <input type="number" id="fontSize" placeholder="px" min="10" max="120">
+    <input type="color" id="fontColor">
+
+    <select id="fontFamily">
+      <option value="Poppins">Poppins</option>
+      <option value="Montserrat">Montserrat</option>
+      <option value="Roboto">Roboto</option>
+      <option value="Playfair Display">Playfair</option>
+      <option value="Pacifico">Pacifico</option>
+      <option value="Lobster">Lobster</option>
+      <option value="Courier New">Courier</option>
+      <option value="Times New Roman">Times</option>
+    </select>
+
+    <button id="toggleBoldBtn">Bold</button>
+    <button id="deleteBtn">Delete</button>
+
+    <!-- Canvas Controls -->
+    <button id="blankCanvasBtn">Blank Canvas</button>
+    <button id="saveBtn">Save</button>
+    <button id="loadBtn">Reopen</button>
+    <button id="exportPngBtn">Export PNG</button>
+    <button id="exportPdfBtn">Export PDF</button>
+    <button id="logoutBtn">Logout</button>
+  </div>
+</header>
+
+<input type="file" id="imageInput" accept="image/*" hidden>
+
+<div class="canvas-controls">
+  <label>Canvas Size</label>
+  <input type="range" id="canvasScale" min="50" max="150" value="100">
+</div>
+
+<!-- ================= CANVAS ================= -->
+<main class="editor-area">
+  <div id="canvas"></div>
+</main>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<!-- Firebase Init -->
+<script src="./firebase.js"></script>
+<!-- Auth -->
+<script src="./auth.js"></script>
+
+<!-- Editor JS -->
+<script src="./editor.js"></script>
+</body>
+</html>
+
