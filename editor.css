@@ -1,4 +1,4 @@
-/* ================= RESET ================= */
+/* ========== RESET ========== */
 * {
   margin: 0;
   padding: 0;
@@ -9,98 +9,84 @@
 body {
   height: 100vh;
   background: #0f172a;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
 }
 
-/* ================= TOOLBAR ================= */
+/* ========== MOBILE HAMBURGER ========== */
+.mobile-menu-btn {
+  display: none;
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 2000;
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  font-size: 22px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* ========== TOOLBAR ========== */
 .toolbar {
-  height: 64px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 260px;
+  height: 100vh;
   background: linear-gradient(135deg, #4f46e5, #7c3aed);
   display: flex;
-  align-items: center;
-  padding: 0 18px;
-  gap: 14px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+  flex-direction: column;
+  padding: 14px;
+  gap: 12px;
+  z-index: 1500;
+  transition: transform 0.3s ease;
 }
 
 .logo {
+  color: white;
   font-size: 18px;
   font-weight: 600;
-  color: white;
-  letter-spacing: 0.5px;
+  text-align: center;
 }
 
-/* ================= TOOLS ================= */
+/* ========== TOOLS ========== */
 .tools {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
-  flex-wrap: wrap;
 }
 
-/* ================= BUTTONS ================= */
-.tools button {
+.tools button,
+.tools select,
+.tools input {
   height: 36px;
-  padding: 0 14px;
-  background: rgba(255,255,255,0.12);
-  color: #f8fafc;
-  border: 1px solid rgba(255,255,255,0.18);
   border-radius: 8px;
+  border: none;
+  background: rgba(255,255,255,0.18);
+  color: white;
   font-size: 13px;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
 .tools button:hover {
-  background: rgba(255,255,255,0.22);
-  transform: translateY(-1px);
-}
-
-.tools button:active {
-  transform: scale(0.96);
-}
-
-/* Emphasis Buttons */
-.tools button:nth-last-child(4),
-.tools button:nth-last-child(3) {
-  background: linear-gradient(135deg, #22c55e, #16a34a);
-  border: none;
-}
-
-.tools button:nth-last-child(2),
-.tools button:nth-last-child(1) {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
-  border: none;
-}
-
-/* ================= SELECT & INPUT ================= */
-.tools select,
-.tools input[type="number"],
-.tools input[type="color"] {
-  height: 36px;
-  padding: 0 10px;
-  background: rgba(255,255,255,0.12);
-  color: white;
-  border: 1px solid rgba(255,255,255,0.2);
-  border-radius: 8px;
-  font-size: 13px;
-  outline: none;
+  background: rgba(255,255,255,0.28);
 }
 
 .tools select option {
   color: black;
 }
 
-/* ================= CANVAS CONTROLS ================= */
+/* ========== CANVAS CONTROLS ========== */
 .canvas-controls {
+  margin-left: 260px;
+  height: 56px;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 18px;
+  padding: 0 18px;
   background: #020617;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
 }
 
 .canvas-controls label {
@@ -108,37 +94,33 @@ body {
   font-size: 13px;
 }
 
-.canvas-controls input[type="range"] {
-  width: 160px;
+.canvas-controls input {
   accent-color: #8b5cf6;
-  cursor: pointer;
 }
 
-/* ================= EDITOR AREA ================= */
+/* ========== EDITOR AREA ========== */
 .editor-area {
-  flex: 1;
+  margin-left: 260px;
+  height: calc(100vh - 56px);
+  background: radial-gradient(circle at top, #edeef0, #eeeff3);
   display: flex;
   justify-content: center;
   align-items: center;
-  background: radial-gradient(circle at top, #edeef0, #eeeff3);
-  padding: 30px;
+  padding: 20px;
 }
 
-/* ================= CANVAS ================= */
+/* ========== CANVAS ========== */
 #canvas {
   width: 760px;
   height: 480px;
   background: white;
   border-radius: 14px;
   position: relative;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.4);
   overflow: hidden;
-  box-shadow:
-    0 30px 60px rgba(0,0,0,0.5),
-    inset 0 0 0 1px rgba(0,0,0,0.08);
-  transition: transform 0.25s ease;
 }
 
-/* ================= ELEMENTS ================= */
+/* ========== ELEMENTS ========== */
 .element {
   position: absolute;
   cursor: move;
@@ -146,17 +128,15 @@ body {
 }
 
 .text {
-  color: #111827;
   font-size: 24px;
+  color: #111827;
 }
 
-/* Selected */
 .selected {
   outline: 2px dashed #6366f1;
   outline-offset: 3px;
 }
 
-/* Resize Handle */
 .resize-handle {
   width: 12px;
   height: 12px;
@@ -168,16 +148,6 @@ body {
   cursor: se-resize;
 }
 
-/* ================= BACKGROUND IMAGE ================= */
-.bg-image {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: 0;
-  pointer-events: none;
-}
 .rotate-handle {
   width: 12px;
   height: 12px;
@@ -185,84 +155,57 @@ body {
   border-radius: 50%;
   position: absolute;
   top: -18px;
-  right: 50%;
+  left: 50%;
+  transform: translateX(-50%);
   cursor: grab;
 }
 
+.bg-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
+}
 
-/* ================= MOBILE RESPONSIVE EDITOR ================= */
+/* ========== MOBILE MODE ========== */
 @media (max-width: 768px) {
 
-  body {
-    overflow: hidden;
+  .mobile-menu-btn {
+    display: block;
   }
 
-  /* ===== Toolbar becomes LEFT SIDEBAR ===== */
   .toolbar {
     position: fixed;
     top: 0;
     left: 0;
-    width: 74px;                 /* slim sidebar */
+    width: 260px;
     height: 100vh;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 12px 6px;
-    gap: 10px;
-    z-index: 1000;
+    transform: translateX(-260px); /* fully hidden to LEFT */
+    transition: transform 0.3s ease;
+    z-index: 1500;
   }
 
-  /* Hide logo text, keep brand clean */
-  .logo {
-    font-size: 14px;
-    margin-bottom: 10px;
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
+  .toolbar.show {
+    transform: translateX(0); /* slide IN from left */
   }
 
-  /* ===== Tools stack vertically ===== */
-  .tools {
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-  }
-
-  /* Buttons compact */
-  .tools button,
-  .tools select,
-  .tools input {
-    width: 100%;
-    height: 34px;
-    font-size: 11px;
-    padding: 0 6px;
-    text-align: center;
-  }
-
-  /* Hide text-heavy controls (optional but recommended) */
-  .tools input[type="number"],
-  .tools input[type="color"],
-  .tools select {
-    padding: 0;
-  }
-
-  /* ===== Canvas Controls move below ===== */
   .canvas-controls {
-    margin-left: 74px;
-    padding: 8px 12px;
+    margin-left: 0;
+    padding-left: 60px;
   }
 
-  /* ===== Editor Area shifts right ===== */
   .editor-area {
-    margin-left: 74px;
+    margin-left: 0;
     padding: 12px;
   }
 
-  /* ===== Canvas scales nicely ===== */
   #canvas {
     width: 100%;
     height: auto;
-    max-width: 100%;
     aspect-ratio: 16 / 10;
   }
+
 }

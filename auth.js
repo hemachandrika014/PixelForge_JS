@@ -32,7 +32,7 @@
 //   }
 // }
 
-// ================= SIGN UP =================
+ //================= SIGN UP =================
 function signup() {
   const name = document.getElementById("name").value;
   const email = document.getElementById("signupEmail").value;
@@ -74,7 +74,7 @@ function login() {
     .catch(error => alert(error.message));
 }
 
-// ================= GOOGLE LOGIN =================
+//================= GOOGLE LOGIN =================
 function googleLogin() {
   // 1️⃣ Force logout first (kills previous session)
   firebase.auth().signOut().finally(() => {
@@ -83,17 +83,38 @@ function googleLogin() {
     provider.setCustomParameters({
       prompt: "select_account"
     });
-
-    // 2️⃣ Start fresh Google login
-    firebase.auth().signInWithPopup(provider)
+  // 2️⃣ Start fresh Google login
+  firebase.auth().signInWithPopup(provider)
       .then(() => {
-        window.location.href = "editor.html";
+      window.location.href = "editor.html";
       })
-      .catch(error => alert(error.message));
-  });
-}
+       .catch(error => alert(error.message));
+   });
+  }
 
+// // ================= GOOGLE LOGIN (FIXED) =================
+// function googleLogin() {
+//   const provider = new firebase.auth.GoogleAuthProvider();
 
+//   provider.setCustomParameters({
+//     prompt: "select_account"
+//   });
+
+//   // ✅ REDIRECT instead of POPUP
+//   firebase.auth().signInWithRedirect(provider);
+// }
+
+// // ================= HANDLE REDIRECT RESULT =================
+// firebase.auth().getRedirectResult()
+//   .then((result) => {
+//     if (result.user) {
+//       window.location.href = "editor.html";
+//     }
+//   })
+//   .catch(error => {
+//     console.error(error);
+//     alert(error.message);
+//   });
 
 function logout() {
   firebase.auth().signOut()
@@ -102,3 +123,5 @@ function logout() {
     })
     .catch(error => alert(error.message));
 }
+
+

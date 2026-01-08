@@ -526,6 +526,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("mobileMenuBtn");
+  const toolbar = document.getElementById("toolbar");
+
+  if (!btn || !toolbar) return;
+
+  btn.addEventListener("click", () => {
+    toolbar.classList.toggle("show");
+  });
+});
+
+
 
 
 /* ================= LOGOUT ================= */
