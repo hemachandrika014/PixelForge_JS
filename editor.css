@@ -170,42 +170,46 @@ body {
   z-index: 0;
 }
 
-/* ========== MOBILE MODE ========== */
 @media (max-width: 768px) {
 
+  /* Hamburger button */
   .mobile-menu-btn {
     display: block;
   }
 
+  /* Toolbar as sliding drawer */
   .toolbar {
     position: fixed;
     top: 0;
     left: 0;
     width: 260px;
     height: 100vh;
-    transform: translateX(-260px); /* fully hidden to LEFT */
+    transform: translateX(-100%); /* FULLY hidden */
     transition: transform 0.3s ease;
-    z-index: 1500;
+    z-index: 3000;
   }
 
   .toolbar.show {
-    transform: translateX(0); /* slide IN from left */
+    transform: translateX(0); /* Slide in */
   }
 
+  /* Top canvas controls */
   .canvas-controls {
     margin-left: 0;
     padding-left: 60px;
   }
 
+  /* Editor area full width */
   .editor-area {
     margin-left: 0;
     padding: 12px;
   }
 
+  /* Responsive canvas */
   #canvas {
     width: 100%;
+    max-width: 100%;
     height: auto;
     aspect-ratio: 16 / 10;
   }
-
 }

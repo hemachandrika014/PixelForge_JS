@@ -536,6 +536,9 @@ document.addEventListener("DOMContentLoaded", () => {
     toolbar.classList.toggle("show");
   });
 });
+document.querySelector(".editor-area").addEventListener("click", () => {
+  document.querySelector(".toolbar").classList.remove("show");
+});
 
 
 
