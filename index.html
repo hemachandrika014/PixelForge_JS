@@ -12,6 +12,14 @@
 </head>
 <body>
 
+<!-- ================= SPLASH SCREEN ================= -->
+<div id="splash">
+  <div class="splash-content">
+    <img src="https://img.pikbest.com/png-images/20241028/black-and-yellow-classy-refined-photography-logo_11017765.png!sw800" alt="PixelForge Logo" class="splash-logo">
+    <h1>PixelForge</h1>
+    <p>Create. Design. Inspire.</p>
+  </div>
+</div>
 <!-- ================= NAVBAR ================= -->
 <nav class="navbar">
   <h2 class="logo">PixelForge</h2>
@@ -103,6 +111,12 @@
   setTimeout(() => {
     document.querySelectorAll(".card").forEach(card => observer.observe(card));
   }, 300);
+</script>
+<script>
+  setTimeout(() => {
+    document.getElementById("splash").style.display = "none";
+    document.getElementById("mainSite").classList.remove("hidden");
+  }, 2500);
 </script>
 
 </body>

@@ -1,237 +1,3 @@
-// const canvas = document.getElementById("canvas");
-// const imageInput = document.getElementById("imageInput");
-
-// let selectedElement = null;
-// let isDragging = false;
-// let offsetX = 0;
-// let offsetY = 0;
-// let isResizing = false;
-// let startWidth, startHeight;
-// let startX, startY;
-
-
-// function addText() {
-//   const text = document.createElement("div");
-//   text.textContent = "Double click to edit";
-//   text.classList.add("element");
-//   text.style.top = "60px";
-//   text.style.left = "60px";
-//   text.style.minWidth = "50px";
-
-//   // enable editing on double click
-//   text.addEventListener("dblclick", () => {
-//     text.setAttribute("contenteditable", "true");
-//     text.focus();
-//   });
-
-//   // disable editing when focus is lost
-//   text.addEventListener("blur", () => {
-//     text.removeAttribute("contenteditable");
-//   });
-
-//   makeSelectable(text);
-//   canvas.appendChild(text);
-// }
-
-
-// /* ========== ADD IMAGE ========== */
-// function addImage() {
-//   imageInput.click();
-// }
-
-// imageInput.addEventListener("change", () => {
-//   const file = imageInput.files[0];
-//   if (!file) return;
-
-//   const img = document.createElement("img");
-//   img.src = URL.createObjectURL(file);
-//   img.style.width = "120px";
-//   img.classList.add("element");
-
-//   img.style.top = "80px";
-//   img.style.left = "80px";
-
-//   makeSelectable(img);
-//   canvas.appendChild(img);
-// });
-
-// /* ========== SELECTION LOGIC ========== */
-// function makeSelectable(el) {
-//   el.addEventListener("mousedown", (e) => {
-//     selectElement(el);
-
-//     isDragging = true;
-//     offsetX = e.offsetX;
-//     offsetY = e.offsetY;
-//   });
-// }
-
-// function selectElement(el) {
-//   if (selectedElement) {
-//     selectedElement.classList.remove("selected");
-//     const oldHandle = selectedElement.querySelector(".resize-handle");
-//     if (oldHandle) oldHandle.remove();
-//   }
-
-//   selectedElement = el;
-//   selectedElement.classList.add("selected");
-//   addResizeHandle(selectedElement);
-// }
-// // sync text controls
-// if (el.tagName === "DIV") {
-//   fontSizeInput.value = parseInt(window.getComputedStyle(el).fontSize);
-//   fontColorInput.value =
-//     rgbToHex(window.getComputedStyle(el).color);
-// }
-
-
-// /* ========== DRAG LOGIC ========== */
-// document.addEventListener("mousemove", (e) => {
-
-//   /* DRAG */
-//   if (isDragging && selectedElement && !isResizing) {
-//     const canvasRect = canvas.getBoundingClientRect();
-//     selectedElement.style.left =
-//       e.clientX - canvasRect.left - offsetX + "px";
-//     selectedElement.style.top =
-//       e.clientY - canvasRect.top - offsetY + "px";
-//   }
-
-//   /* RESIZE */
-//   if (isResizing && selectedElement) {
-//     const newWidth = startWidth + (e.clientX - startX);
-//     const newHeight = startHeight + (e.clientY - startY);
-
-//     selectedElement.style.width = newWidth + "px";
-//     selectedElement.style.height = newHeight + "px";
-//   }
-// });
-
-
-// /* ========== DELETE ELEMENT ========== */
-// document.addEventListener("keydown", (e) => {
-//   if (e.key === "Delete" && selectedElement) {
-//     selectedElement.remove();
-//     selectedElement = null;
-//   }
-// });
-
-// /* ========== LOGOUT ========== */
-// function logout() {
-//   localStorage.removeItem("loggedIn");
-//   window.location.href = "index.html";
-// }  
-// function addResizeHandle(el) {
-//   const handle = document.createElement("div");
-//   handle.classList.add("resize-handle");
-//   el.appendChild(handle);
-
-//   handle.addEventListener("mousedown", (e) => {
-//     e.stopPropagation(); // prevent drag
-//     isResizing = true;
-//     selectedElement = el;
-
-//     startWidth = el.offsetWidth;
-//     startHeight = el.offsetHeight;
-//     startX = e.clientX;
-//     startY = e.clientY;
-//   });
-// }
-// document.addEventListener("mouseup", () => {
-//   isDragging = false;
-//   isResizing = false;
-// });
-// /* ===== TEXT STYLING ===== */
-
-// const fontSizeInput = document.getElementById("fontSize");
-// const fontColorInput = document.getElementById("fontColor");
-
-// /* Font Size */
-// fontSizeInput.addEventListener("change", () => {
-//   if (!selectedElement) return;
-//   if (selectedElement.tagName !== "DIV") return;
-
-//   selectedElement.style.fontSize = fontSizeInput.value + "px";
-// });
-
-// /* Font Color */
-// fontColorInput.addEventListener("input", () => {
-//   if (!selectedElement) return;
-//   if (selectedElement.tagName !== "DIV") return;
-
-//   selectedElement.style.color = fontColorInput.value;
-// });
-
-// /* Bold */
-// function toggleBold() {
-//   if (!selectedElement) return;
-//   if (selectedElement.tagName !== "DIV") return;
-
-//   selectedElement.style.fontWeight =
-//     selectedElement.style.fontWeight === "bold" ? "normal" : "bold";
-// }
-// function rgbToHex(rgb) {
-//   const result = rgb.match(/\d+/g).map(Number);
-//   return (
-//     "#" +
-//     result
-//       .map(x => x.toString(16).padStart(2, "0"))
-//       .join("")
-//   );
-// }
-// function exportDesign() {
-//   html2canvas(canvas).then(canvasImage => {
-//     const link = document.createElement("a");
-//     link.download = "pixelforge-design.png";
-//     link.href = canvasImage.toDataURL("image/png");
-//     link.click();
-//   });
-// }
-// function loadTemplate(template) {
-//   canvas.innerHTML = "";
-
-//   // add background image
-//   if (template.image) {
-//     const bg = document.createElement("img");
-//     bg.src = template.image;
-//     bg.classList.add("bg-image");
-
-//     bg.style.width = "100%";
-//     bg.style.height = "100%";
-//     bg.style.position = "absolute";
-//     bg.style.top = "0";
-//     bg.style.left = "0";
-
-//     canvas.appendChild(bg);
-//   }
-
-//   // add text elements
-//   template.elements.forEach(el => {
-//     if (el.type === "text") {
-//       const text = document.createElement("div");
-//       text.textContent = el.content;
-//       text.classList.add("element");
-
-//       text.style.top = el.top;
-//       text.style.left = el.left;
-//       text.style.fontSize = el.fontSize;
-//       text.style.color = el.color;
-//       text.style.fontWeight = el.bold ? "bold" : "normal";
-
-//       text.addEventListener("dblclick", () => {
-//         text.setAttribute("contenteditable", "true");
-//         text.focus();
-//       });
-
-//       text.addEventListener("blur", () => {
-//         text.removeAttribute("contenteditable");
-//       });
-
-//       makeSelectable(text);
-//       canvas.appendChild(text);
-//     }
-//   });
-// }
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -254,10 +20,63 @@ document.addEventListener("DOMContentLoaded", () => {
   let startX = 0, startY = 0;
   let startAngle = 0;
 
-  /* ================= AUTH GUARD ================= */
-  firebase.auth().onAuthStateChanged(user => {
-    if (!user) window.location.href = "login.html";
-  });
+firebase.auth().onAuthStateChanged(user => {
+  if (!user) {
+    localStorage.setItem("redirectAfterLogin", "editor.html");
+    window.location.href = "login.html";
+    return;
+  }
+
+  // user logged in → load template
+  loadTemplateFromStorage();
+});
+
+/* ================= BEGINNER / PRO MODE ================= */
+
+const beginnerBtn = document.getElementById("beginnerModeBtn");
+const proBtn = document.getElementById("proModeBtn");
+const advancedItems = document.querySelectorAll(".advanced");
+
+// Default: Beginner mode
+advancedItems.forEach(el => el.style.display = "none");
+
+beginnerBtn?.addEventListener("click", () => {
+  beginnerBtn.classList.add("active");
+  proBtn.classList.remove("active");
+
+  advancedItems.forEach(el => el.style.display = "none");
+});
+
+proBtn?.addEventListener("click", () => {
+  proBtn.classList.add("active");
+  beginnerBtn.classList.remove("active");
+
+  advancedItems.forEach(el => el.style.display = "block");
+});
+
+
+
+function loadTemplateFromStorage() {
+  const canvas = document.getElementById("canvas");
+  const templateImage = localStorage.getItem("PENDING_TEMPLATE");
+
+  if (!templateImage) return;
+
+  const img = document.createElement("img");
+  img.src = templateImage;
+  img.className = "element";
+  img.style.left = "0px";
+  img.style.top = "0px";
+  img.style.width = "100%";
+  img.style.height = "100%";
+
+  makeSelectable(img);
+  canvas.appendChild(img);
+
+  // important
+  localStorage.removeItem("PENDING_TEMPLATE");
+}
+
 
   /* ================= ELEMENT SELECTION ================= */
   function selectElement(el) {
@@ -525,21 +344,42 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 });
-
+/* ================= MOBILE UI CONTROLS ================= */
 document.addEventListener("DOMContentLoaded", () => {
-  const btn = document.getElementById("mobileMenuBtn");
+  const menuBtn = document.getElementById("mobileMenuBtn");
   const toolbar = document.getElementById("toolbar");
 
-  if (!btn || !toolbar) return;
+  const overlay = document.createElement("div");
+  overlay.className = "overlay";
+  document.body.appendChild(overlay);
 
-  btn.addEventListener("click", () => {
-    toolbar.classList.toggle("show");
+  function openMenu() {
+    toolbar.classList.add("show");
+    overlay.classList.add("show");
+  }
+
+  function closeMenu() {
+    toolbar.classList.remove("show");
+    overlay.classList.remove("show");
+  }
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toolbar.classList.contains("show") ? closeMenu() : openMenu();
+  });
+
+  overlay.addEventListener("click", closeMenu);
+
+  /* Swipe to close */
+  let startX = 0;
+  toolbar.addEventListener("touchstart", e => {
+    startX = e.touches[0].clientX;
+  });
+
+  toolbar.addEventListener("touchmove", e => {
+    if (e.touches[0].clientX < startX - 50) closeMenu();
   });
 });
-document.querySelector(".editor-area").addEventListener("click", () => {
-  document.querySelector(".toolbar").classList.remove("show");
-});
-
 
 
 
@@ -548,3 +388,5 @@ document.querySelector(".editor-area").addEventListener("click", () => {
 //   localStorage.removeItem("loggedIn");
 //   window.location.href = "index.html";
 // }
+
+

@@ -43,6 +43,16 @@
   </section>
   
 <script>
+  function openTemplate(imagePath) {
+    localStorage.setItem("PENDING_TEMPLATE", imagePath);
+    localStorage.setItem("redirectAfterLogin", "editor.html");
+    window.location.href = "editor.html";
+  }
+</script>
+
+
+
+<script>
   const hamburger = document.getElementById("hamburger");
   const navLinks = document.getElementById("navLinks");
 

@@ -16,10 +16,17 @@
 </head>
 <body>
 
+<div class="mode-toggle">
+  <button id="beginnerModeBtn" class="active">Beginner</button>
+  <button id="proModeBtn">Pro</button>
+</div>
+
+
 <!-- ================= TOP BAR ================= -->
  <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
 
-<header class="toolbar">
+<header class="toolbar" id="toolbar">
+
   <h2 class="logo">PixelForge</h2>
 
   <div class="tools">
@@ -59,7 +66,7 @@
     <button id="saveBtn">Save</button>
     <button id="loadBtn">Reopen</button>
     <button id="exportPngBtn">Export PNG</button>
-    <button id="exportPdfBtn">Export PDF</button>
+    <button id="exportPdfBtn" class="advanced">Export PDF</button>
     <button id="logoutBtn">Logout</button>
   </div>
 </header>
@@ -68,7 +75,7 @@
 
 <div class="canvas-controls">
   <label>Canvas Size</label>
-  <input type="range" id="canvasScale" min="50" max="150" value="100">
+  <input type="range" id="canvasScale" class="advanced" min="50" max="150" value="100">
 </div>
 
 <!-- ================= CANVAS ================= -->
