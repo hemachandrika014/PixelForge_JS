@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PixelForge | Editor</title>
 
   <!-- Google Fonts -->
@@ -16,18 +17,22 @@
 </head>
 <body>
 
+<!-- ================= MODE TOGGLE ================= -->
 <div class="mode-toggle">
   <button id="beginnerModeBtn" class="active">Beginner</button>
   <button id="proModeBtn">Pro</button>
 </div>
 
+<!-- ================= MOBILE MENU BUTTON ================= -->
+<button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
 
-<!-- ================= TOP BAR ================= -->
- <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
-
+<!-- ================= TOP TOOLBAR ================= -->
 <header class="toolbar" id="toolbar">
 
   <h2 class="logo">PixelForge</h2>
+
+  <!-- ✅ SINGLE USER INFO  -->
+  <div id="userInfo" class="user-info">👤Loading...</div>
 
   <div class="tools">
     <button id="addTextBtn">Text</button>
@@ -69,31 +74,42 @@
     <button id="exportPdfBtn" class="advanced">Export PDF</button>
     <button id="logoutBtn">Logout</button>
   </div>
+
 </header>
 
+<!-- ================= IMAGE INPUT ================= -->
 <input type="file" id="imageInput" accept="image/*" hidden>
 
+<!-- ================= CANVAS CONTROLS ================= -->
 <div class="canvas-controls">
   <label>Canvas Size</label>
-  <input type="range" id="canvasScale" class="advanced" min="50" max="150" value="100">
+  <input
+    type="range"
+    id="canvasScale"
+    class="advanced"
+    min="50"
+    max="150"
+    value="100"
+  >
 </div>
 
-<!-- ================= CANVAS ================= -->
+<!-- ================= EDITOR CANVAS ================= -->
 <main class="editor-area">
   <div id="canvas"></div>
 </main>
 
-<!-- Firebase SDKs -->
+<!-- ================= FIREBASE ================= -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 
 <!-- Firebase Init -->
 <script src="./firebase.js"></script>
-<!-- Auth -->
+
+<!-- Auth Logic -->
 <script src="./auth.js"></script>
 
-<!-- Editor JS -->
+<!-- Editor Logic -->
 <script src="./editor.js"></script>
+
 </body>
 </html>
-

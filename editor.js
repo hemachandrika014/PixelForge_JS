@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
 
   /* ================= BASIC SETUP ================= */
@@ -11,6 +10,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const shapeSelect = document.getElementById("shapeSelect");
   const scaleInput = document.getElementById("canvasScale");
 
+  const userInfo = document.getElementById("userInfo");
+
   let selectedElement = null;
   let isDragging = false;
   let isResizing = false;
@@ -20,81 +21,78 @@ document.addEventListener("DOMContentLoaded", () => {
   let startX = 0, startY = 0;
   let startAngle = 0;
 
-firebase.auth().onAuthStateChanged(user => {
-  if (!user) {
-    localStorage.setItem("redirectAfterLogin", "editor.html");
-    window.location.href = "login.html";
-    return;
-  }
+  /* ================= AUTH CHECK ================= */
+  firebase.auth().onAuthStateChanged(user => {
 
-  // user logged in → load template
-  loadTemplateFromStorage();
-});
+    if (!user) {
+      localStorage.setItem("redirectAfterLogin", "editor.html");
+      window.location.href = "login.html";
+      return;
+    }
 
-/* ================= BEGINNER / PRO MODE ================= */
+    // User info (top right)
+    if (user.isAnonymous) {
+      userInfo.innerText = "👤Guest User";
 
-const beginnerBtn = document.getElementById("beginnerModeBtn");
-const proBtn = document.getElementById("proModeBtn");
-const advancedItems = document.querySelectorAll(".advanced");
+      if (!document.querySelector(".guest-watermark")) {
+        const watermark = document.createElement("div");
+        watermark.className = "guest-watermark";
+        watermark.innerText = "PixelForge • Guest Mode";
+        canvas.appendChild(watermark);
+      }
 
-// Default: Beginner mode
-advancedItems.forEach(el => el.style.display = "none");
+      disableGuestExport();
+    } else {
+      userInfo.innerText = user.displayName || user.email;
+    }
 
-beginnerBtn?.addEventListener("click", () => {
-  beginnerBtn.classList.add("active");
-  proBtn.classList.remove("active");
+    loadTemplateFromStorage();
+  });
+
+  /* ================= BEGINNER / PRO MODE ================= */
+  const beginnerBtn = document.getElementById("beginnerModeBtn");
+  const proBtn = document.getElementById("proModeBtn");
+  const advancedItems = document.querySelectorAll(".advanced");
 
   advancedItems.forEach(el => el.style.display = "none");
-});
 
-proBtn?.addEventListener("click", () => {
-  proBtn.classList.add("active");
-  beginnerBtn.classList.remove("active");
+  beginnerBtn.onclick = () => {
+    beginnerBtn.classList.add("active");
+    proBtn.classList.remove("active");
+    advancedItems.forEach(el => el.style.display = "none");
+  };
 
-  advancedItems.forEach(el => el.style.display = "block");
-});
+  proBtn.onclick = () => {
+    proBtn.classList.add("active");
+    beginnerBtn.classList.remove("active");
+    advancedItems.forEach(el => el.style.display = "block");
+  };
 
+  /* ================= TEMPLATE LOAD ================= */
+  function loadTemplateFromStorage() {
+    const templateImage = localStorage.getItem("PENDING_TEMPLATE");
+    if (!templateImage) return;
 
+    const img = document.createElement("img");
+    img.src = templateImage;
+    img.className = "element";
+    img.style.width = "100%";
+    img.style.height = "100%";
+    img.style.left = "0";
+    img.style.top = "0";
 
-function loadTemplateFromStorage() {
-  const canvas = document.getElementById("canvas");
-  const templateImage = localStorage.getItem("PENDING_TEMPLATE");
-
-  if (!templateImage) return;
-
-  const img = document.createElement("img");
-  img.src = templateImage;
-  img.className = "element";
-  img.style.left = "0px";
-  img.style.top = "0px";
-  img.style.width = "100%";
-  img.style.height = "100%";
-
-  makeSelectable(img);
-  canvas.appendChild(img);
-
-  // important
-  localStorage.removeItem("PENDING_TEMPLATE");
-}
-
-
-  /* ================= ELEMENT SELECTION ================= */
-  function selectElement(el) {
-    if (selectedElement) {
-      selectedElement.classList.remove("selected");
-      removeHandles(selectedElement);
-    }
-    selectedElement = el;
-    el.classList.add("selected");
-    addHandles(el);
+    makeSelectable(img);
+    canvas.appendChild(img);
+    localStorage.removeItem("PENDING_TEMPLATE");
   }
 
+  /* ================= ELEMENT SELECTION ================= */
   function makeSelectable(el) {
     el.dataset.scaleX = 1;
     el.dataset.scaleY = 1;
     el.dataset.rotation = 0;
 
-    el.addEventListener("mousedown", e => {
+    el.onmousedown = e => {
       if (e.target.classList.contains("resize-handle") ||
           e.target.classList.contains("rotate-handle")) return;
 
@@ -105,13 +103,21 @@ function loadTemplateFromStorage() {
       offsetX = e.clientX - rect.left;
       offsetY = e.clientY - rect.top;
       e.preventDefault();
-    });
+    };
+  }
+
+  function selectElement(el) {
+    if (selectedElement) {
+      selectedElement.classList.remove("selected");
+      removeHandles(selectedElement);
+    }
+    selectedElement = el;
+    el.classList.add("selected");
+    addHandles(el);
   }
 
   /* ================= HANDLES ================= */
   function addHandles(el) {
-
-    // Resize handle
     const resize = document.createElement("div");
     resize.className = "resize-handle";
     el.appendChild(resize);
@@ -123,7 +129,6 @@ function loadTemplateFromStorage() {
       startY = e.clientY;
     };
 
-    // Rotate handle
     const rotate = document.createElement("div");
     rotate.className = "rotate-handle";
     el.appendChild(rotate);
@@ -133,11 +138,10 @@ function loadTemplateFromStorage() {
       isRotating = true;
 
       const r = el.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-
-      startAngle =
-        Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+      startAngle = Math.atan2(
+        e.clientY - (r.top + r.height / 2),
+        e.clientX - (r.left + r.width / 2)
+      ) * (180 / Math.PI);
     };
   }
 
@@ -151,12 +155,10 @@ function loadTemplateFromStorage() {
   }
 
   /* ================= MOUSE MOVE ================= */
-  document.addEventListener("mousemove", e => {
+  document.onmousemove = e => {
     if (!selectedElement) return;
-
     const canvasRect = canvas.getBoundingClientRect();
 
-    // Drag
     if (isDragging) {
       selectedElement.style.left =
         e.clientX - canvasRect.left - offsetX + "px";
@@ -164,221 +166,146 @@ function loadTemplateFromStorage() {
         e.clientY - canvasRect.top - offsetY + "px";
     }
 
-    // Resize
     if (isResizing) {
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-
       selectedElement.dataset.scaleX =
-        Math.max(0.1, parseFloat(selectedElement.dataset.scaleX) + dx / 200);
+        Math.max(0.1, +selectedElement.dataset.scaleX + (e.clientX - startX) / 200);
       selectedElement.dataset.scaleY =
-        Math.max(0.1, parseFloat(selectedElement.dataset.scaleY) + dy / 200);
+        Math.max(0.1, +selectedElement.dataset.scaleY + (e.clientY - startY) / 200);
 
       startX = e.clientX;
       startY = e.clientY;
       applyTransform(selectedElement);
     }
 
-    // Rotate
     if (isRotating) {
       const r = selectedElement.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-
-      const angle =
-        Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+      const angle = Math.atan2(
+        e.clientY - (r.top + r.height / 2),
+        e.clientX - (r.left + r.width / 2)
+      ) * (180 / Math.PI);
 
       selectedElement.dataset.rotation =
-        parseFloat(selectedElement.dataset.rotation) + (angle - startAngle);
+        +selectedElement.dataset.rotation + (angle - startAngle);
 
       startAngle = angle;
       applyTransform(selectedElement);
     }
-  });
+  };
 
-  document.addEventListener("mouseup", () => {
-    isDragging = false;
-    isResizing = false;
-    isRotating = false;
-  });
+  document.onmouseup = () => {
+    isDragging = isResizing = isRotating = false;
+  };
 
-  /* ================= ELEMENTS ================= */
-  function addText() {
+  /* ================= ADD ELEMENTS ================= */
+  document.getElementById("addTextBtn").onclick = () => {
     const el = document.createElement("div");
     el.className = "element text";
-    el.textContent = "Double click to edit";
+    el.innerText = "Double click to edit";
     el.style.left = "120px";
     el.style.top = "120px";
-
-    el.ondblclick = () => {
-      el.contentEditable = true;
-      el.focus();
-    };
-    el.onblur = () => (el.contentEditable = false);
-
+    el.ondblclick = () => el.contentEditable = true;
+    el.onblur = () => el.contentEditable = false;
     makeSelectable(el);
     canvas.appendChild(el);
-  }
+  };
 
-  function addImage() {
-    imageInput.click();
-  }
+  document.getElementById("addImageBtn").onclick = () => imageInput.click();
 
-  imageInput.addEventListener("change", () => {
+  imageInput.onchange = () => {
     const file = imageInput.files[0];
     if (!file) return;
-
     const img = document.createElement("img");
     img.src = URL.createObjectURL(file);
     img.className = "element";
     img.style.width = "200px";
     img.style.left = "120px";
     img.style.top = "120px";
-
     makeSelectable(img);
     canvas.appendChild(img);
-  });
+  };
 
-  function addShape(type) {
-    if (!type) return;
+  shapeSelect.onchange = e => {
     const el = document.createElement("div");
     el.className = "element shape";
     el.style.left = "120px";
     el.style.top = "120px";
 
-    if (type === "rectangle") el.style.cssText += "width:160px;height:100px;background:#7c3aed";
-    if (type === "circle") el.style.cssText += "width:120px;height:120px;border-radius:50%;background:#22c55e";
-    if (type === "line") el.style.cssText += "width:180px;height:4px;background:black";
-    if (type === "rounded") el.style.cssText += "width:160px;height:100px;border-radius:20px;background:#0ea5e9";
+    if (e.target.value === "rectangle")
+      el.style.cssText += "width:160px;height:100px;background:#6366f1";
+    if (e.target.value === "circle")
+      el.style.cssText += "width:120px;height:120px;border-radius:50%;background:#22c55e";
+    if (e.target.value === "line")
+      el.style.cssText += "width:180px;height:4px;background:black";
+    if (e.target.value === "rounded")
+      el.style.cssText += "width:160px;height:100px;border-radius:20px;background:#0ea5e9";
 
     makeSelectable(el);
     canvas.appendChild(el);
-  }
-
-  /* ================= UI BUTTONS ================= */
-  document.getElementById("addTextBtn").onclick = addText;
-  document.getElementById("addImageBtn").onclick = addImage;
-  shapeSelect.onchange = e => addShape(e.target.value);
-
-  document.getElementById("deleteBtn").onclick = () => {
-    selectedElement?.remove();
-    selectedElement = null;
-  };
-
-  document.addEventListener("keydown", e => {
-    if (e.key === "Delete") selectedElement?.remove();
-  });
-
-  document.getElementById("blankCanvasBtn").onclick = () => {
-    canvas.innerHTML = "";
-    localStorage.removeItem("selectedTemplateImage");
-  };
-
-  document.getElementById("saveBtn").onclick = () => {
-    localStorage.setItem("savedCanvas", canvas.innerHTML);
-    alert("Design saved!");
-  };
-
-  document.getElementById("loadBtn").onclick = () => {
-    const saved = localStorage.getItem("savedCanvas");
-    if (saved) canvas.innerHTML = saved;
-  };
-
-  document.getElementById("logoutBtn").onclick = () => firebase.auth().signOut();
-
-  /* ================= TEXT CONTROLS ================= */
-  fontSizeInput.oninput = () => {
-    if (selectedElement?.classList.contains("text"))
-      selectedElement.style.fontSize = fontSizeInput.value + "px";
-  };
-
-  fontColorInput.oninput = () => {
-    if (selectedElement?.classList.contains("text"))
-      selectedElement.style.color = fontColorInput.value;
-  };
-
-  fontFamilySelect.onchange = () => {
-    if (selectedElement?.classList.contains("text"))
-      selectedElement.style.fontFamily = fontFamilySelect.value;
-  };
-
-  /* ================= CANVAS ZOOM ================= */
-  scaleInput.oninput = () => {
-    canvas.style.transform = `scale(${scaleInput.value / 100})`;
   };
 
   /* ================= EXPORT ================= */
   function exportDesign(type) {
-    html2canvas(canvas, { scale: 2, useCORS: true }).then(img => {
+    html2canvas(canvas, { scale: 2 }).then(img => {
       const imgData = img.toDataURL("image/png");
-
       if (type === "png") {
-        const link = document.createElement("a");
-        link.href = imgData;
-        link.download = "pixelforge-design.png";
-        link.click();
+        const a = document.createElement("a");
+        a.href = imgData;
+        a.download = "pixelforge.png";
+        a.click();
       }
-
       if (type === "pdf") {
         const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-          unit: "px",
-          format: [canvas.offsetWidth, canvas.offsetHeight]
-        });
+        const pdf = new jsPDF({ unit: "px", format: [canvas.offsetWidth, canvas.offsetHeight] });
         pdf.addImage(imgData, "PNG", 0, 0);
-        pdf.save("pixelforge-design.pdf");
+        pdf.save("pixelforge.pdf");
       }
     });
   }
 
-  document.getElementById("exportPngBtn").onclick = () => exportDesign("png");
-  document.getElementById("exportPdfBtn").onclick = () => exportDesign("pdf");
+  document.getElementById("exportPngBtn").onclick = () => {
+    if (firebase.auth().currentUser.isAnonymous) return alert("Login required");
+    exportDesign("png");
+  };
 
-  /* ================= LOAD TEMPLATE ================= */
-  const templateImage = localStorage.getItem("selectedTemplateImage");
-  if (templateImage) {
-    const bg = document.createElement("img");
-    bg.src = templateImage;
-    bg.className = "bg-image";
-    canvas.prepend(bg);
-  }
+  document.getElementById("exportPdfBtn").onclick = () => {
+    if (firebase.auth().currentUser.isAnonymous) return alert("Login required");
+    exportDesign("pdf");
+  };
 
-});
-/* ================= MOBILE UI CONTROLS ================= */
-document.addEventListener("DOMContentLoaded", () => {
+  /* ================= LOGOUT ================= */
+  document.getElementById("logoutBtn").onclick = () => firebase.auth().signOut();
+
+  /* ================= MOBILE MENU ================= */
   const menuBtn = document.getElementById("mobileMenuBtn");
   const toolbar = document.getElementById("toolbar");
 
-  const overlay = document.createElement("div");
-  overlay.className = "overlay";
-  document.body.appendChild(overlay);
+  if (menuBtn && toolbar) {
+    const overlay = document.createElement("div");
+    overlay.className = "overlay";
+    document.body.appendChild(overlay);
 
-  function openMenu() {
-    toolbar.classList.add("show");
-    overlay.classList.add("show");
+    menuBtn.onclick = () => {
+      toolbar.classList.toggle("show");
+      overlay.classList.toggle("show");
+    };
+
+    overlay.onclick = () => {
+      toolbar.classList.remove("show");
+      overlay.classList.remove("show");
+    };
   }
 
-  function closeMenu() {
-    toolbar.classList.remove("show");
-    overlay.classList.remove("show");
+  /* ================= HELPERS ================= */
+  function disableGuestExport() {
+    ["exportPngBtn", "exportPdfBtn"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+      }
+    });
   }
 
-  menuBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    toolbar.classList.contains("show") ? closeMenu() : openMenu();
-  });
-
-  overlay.addEventListener("click", closeMenu);
-
-  /* Swipe to close */
-  let startX = 0;
-  toolbar.addEventListener("touchstart", e => {
-    startX = e.touches[0].clientX;
-  });
-
-  toolbar.addEventListener("touchmove", e => {
-    if (e.touches[0].clientX < startX - 50) closeMenu();
-  });
 });
 
 

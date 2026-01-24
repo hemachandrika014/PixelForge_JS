@@ -125,3 +125,15 @@ function logout() {
 }
 
 
+function guestLogin() {
+  firebase.auth().signInAnonymously()
+    .then(() => {
+      localStorage.setItem("isGuest", "true");
+
+      const redirect = localStorage.getItem("redirectAfterLogin") || "editor.html";
+      window.location.href = redirect;
+    })
+    .catch(error => {
+      alert(error.message);
+    });
+}

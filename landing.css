@@ -172,7 +172,7 @@ body {
 }
 
 /* ================= RESPONSIVE ================= */
-@media (max-width: 768px) {
+@media (max-width: 768px) {     
   .hamburger { display: flex; }
   .nav-links {
   position: fixed;
