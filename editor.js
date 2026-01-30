@@ -1,310 +1,369 @@
 document.addEventListener("DOMContentLoaded", () => {
 
-  /* ================= BASIC SETUP ================= */
+  /* ================= ELEMENTS ================= */
   const canvas = document.getElementById("canvas");
-  const imageInput = document.getElementById("imageInput");
+  const toolbar = document.getElementById("toolbar");
+  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
 
+  const imageInput = document.getElementById("imageInput");
   const fontSizeInput = document.getElementById("fontSize");
   const fontColorInput = document.getElementById("fontColor");
   const fontFamilySelect = document.getElementById("fontFamily");
   const shapeSelect = document.getElementById("shapeSelect");
-  const scaleInput = document.getElementById("canvasScale");
+
+  const beginnerBtn = document.getElementById("beginnerModeBtn");
+  const proBtn = document.getElementById("proModeBtn");
+
+  const addTextBtn = document.getElementById("addTextBtn");
+  const addImageBtn = document.getElementById("addImageBtn");
+  const deleteBtn = document.getElementById("deleteBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  const exportPngBtn = document.getElementById("exportPngBtn");
+  const exportPdfBtn = document.getElementById("exportPdfBtn");
+
+  const boldBtn = document.getElementById("boldBtn");
+  const italicBtn = document.getElementById("italicBtn");
+  const underlineBtn = document.getElementById("underlineBtn");
+
+  const saveBtn = document.getElementById("saveBtn");
+  const loadBtn = document.getElementById("loadBtn");
 
   const userInfo = document.getElementById("userInfo");
 
+  /* ================= STATE ================= */
   let selectedElement = null;
   let isDragging = false;
-  let isResizing = false;
-  let isRotating = false;
-
   let offsetX = 0, offsetY = 0;
-  let startX = 0, startY = 0;
-  let startAngle = 0;
+  let currentRole = "beginner";
 
-  /* ================= AUTH CHECK ================= */
+  /* ================= HAMBURGER ================= */
+  mobileMenuBtn.onclick = () => {
+    toolbar.classList.toggle("show");
+  };
+
+  /* ================= AUTH ================= */
   firebase.auth().onAuthStateChanged(user => {
-
     if (!user) {
-      localStorage.setItem("redirectAfterLogin", "editor.html");
-      window.location.href = "login.html";
+      location.href = "login.html";
       return;
     }
 
-    // User info (top right)
     if (user.isAnonymous) {
-      userInfo.innerText = "👤Guest User";
-
-      if (!document.querySelector(".guest-watermark")) {
-        const watermark = document.createElement("div");
-        watermark.className = "guest-watermark";
-        watermark.innerText = "PixelForge • Guest Mode";
-        canvas.appendChild(watermark);
-      }
-
-      disableGuestExport();
+      currentRole = "guest";
+      userInfo.innerText = "👤 Guest";
+      disableAllExports();
+      addGuestWatermark();
     } else {
+      currentRole = "beginner";
       userInfo.innerText = user.displayName || user.email;
+      enableBeginnerExports();
     }
-
-    loadTemplateFromStorage();
   });
 
-  /* ================= BEGINNER / PRO MODE ================= */
-  const beginnerBtn = document.getElementById("beginnerModeBtn");
-  const proBtn = document.getElementById("proModeBtn");
-  const advancedItems = document.querySelectorAll(".advanced");
-
-  advancedItems.forEach(el => el.style.display = "none");
-
+  /* ================= MODES ================= */
   beginnerBtn.onclick = () => {
-    beginnerBtn.classList.add("active");
-    proBtn.classList.remove("active");
-    advancedItems.forEach(el => el.style.display = "none");
+    currentRole = "beginner";
+    document.body.className = "beginner";
+    enableBeginnerExports();
   };
 
   proBtn.onclick = () => {
-    proBtn.classList.add("active");
-    beginnerBtn.classList.remove("active");
-    advancedItems.forEach(el => el.style.display = "block");
+    currentRole = "pro";
+    document.body.className = "pro";
+    enableProExports();
   };
 
-  /* ================= TEMPLATE LOAD ================= */
-  function loadTemplateFromStorage() {
-    const templateImage = localStorage.getItem("PENDING_TEMPLATE");
-    if (!templateImage) return;
-
-    const img = document.createElement("img");
-    img.src = templateImage;
-    img.className = "element";
-    img.style.width = "100%";
-    img.style.height = "100%";
-    img.style.left = "0";
-    img.style.top = "0";
-
-    makeSelectable(img);
-    canvas.appendChild(img);
-    localStorage.removeItem("PENDING_TEMPLATE");
-  }
-
-  /* ================= ELEMENT SELECTION ================= */
-  function makeSelectable(el) {
-    el.dataset.scaleX = 1;
-    el.dataset.scaleY = 1;
-    el.dataset.rotation = 0;
-
-    el.onmousedown = e => {
-      if (e.target.classList.contains("resize-handle") ||
-          e.target.classList.contains("rotate-handle")) return;
-
-      selectElement(el);
-      isDragging = true;
-
-      const rect = el.getBoundingClientRect();
-      offsetX = e.clientX - rect.left;
-      offsetY = e.clientY - rect.top;
-      e.preventDefault();
-    };
-  }
-
+  /* ================= SELECTION CORE (FIXED) ================= */
   function selectElement(el) {
-    if (selectedElement) {
-      selectedElement.classList.remove("selected");
-      removeHandles(selectedElement);
-    }
+    if (selectedElement === el) return;
+    clearSelection();
     selectedElement = el;
     el.classList.add("selected");
     addHandles(el);
   }
 
+  function clearSelection() {
+    if (!selectedElement) return;
+    selectedElement.classList.remove("selected");
+    selectedElement.querySelectorAll(".handle").forEach(h => h.remove());
+    selectedElement = null;
+  }
+
+
+  function clearSelection() {
+  if (!selectedElement) return;
+
+  selectedElement.classList.remove("selected");
+
+  // remove handles
+  selectedElement.querySelectorAll(".handle").forEach(h => h.remove());
+
+  selectedElement = null;
+}
+
+function selectElement(el) {
+  if (selectedElement === el) return;
+
+  clearSelection();
+
+  selectedElement = el;
+  el.classList.add("selected");
+
+  addHandles(el);
+}
+
+  /* ================= DRAG ================= */
+  function makeSelectable(el) {
+  el.addEventListener("mousedown", e => {
+    if (e.target.classList.contains("handle")) return;
+
+    selectElement(el);
+
+    const rect = el.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+
+    isDragging = true;
+  });
+}
+
+
+  document.onmousemove = e => {
+    if (!isDragging || !selectedElement) return;
+    const r = canvas.getBoundingClientRect();
+    selectedElement.style.left = e.clientX - r.left - offsetX + "px";
+    selectedElement.style.top = e.clientY - r.top - offsetY + "px";
+  };
+
+ document.addEventListener("mouseup", () => {
+  isDragging = false;
+});
+
+  canvas.addEventListener("mousedown", e => {
+    if (e.target === canvas) clearSelection();
+  });
+
   /* ================= HANDLES ================= */
   function addHandles(el) {
-    const resize = document.createElement("div");
-    resize.className = "resize-handle";
-    el.appendChild(resize);
-
-    resize.onmousedown = e => {
-      e.stopPropagation();
-      isResizing = true;
-      startX = e.clientX;
-      startY = e.clientY;
-    };
+    ["nw","ne","sw","se"].forEach(pos => {
+      const h = document.createElement("div");
+      h.className = "handle " + pos;
+      el.appendChild(h);
+      resizeLogic(el, h, pos);
+    });
 
     const rotate = document.createElement("div");
-    rotate.className = "rotate-handle";
+    rotate.className = "handle rotate";
     el.appendChild(rotate);
+    rotateLogic(el, rotate);
+  }
 
-    rotate.onmousedown = e => {
+  /* ================= RESIZE ================= */
+  function resizeLogic(el, handle, pos) {
+    handle.onmousedown = e => {
       e.stopPropagation();
-      isRotating = true;
 
-      const r = el.getBoundingClientRect();
-      startAngle = Math.atan2(
-        e.clientY - (r.top + r.height / 2),
-        e.clientX - (r.left + r.width / 2)
-      ) * (180 / Math.PI);
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startW = el.offsetWidth;
+      const startH = el.offsetHeight;
+
+      document.onmousemove = ev => {
+        if (pos.includes("e")) el.style.width = startW + (ev.clientX - startX) + "px";
+        if (pos.includes("s")) el.style.height = startH + (ev.clientY - startY) + "px";
+        if (pos.includes("w")) el.style.width = startW - (ev.clientX - startX) + "px";
+        if (pos.includes("n")) el.style.height = startH - (ev.clientY - startY) + "px";
+      };
+
+      document.onmouseup = () => document.onmousemove = null;
     };
   }
 
-  function removeHandles(el) {
-    el.querySelectorAll(".resize-handle,.rotate-handle").forEach(h => h.remove());
+  /* ================= ROTATE ================= */
+  function rotateLogic(el, handle) {
+    handle.onmousedown = e => {
+      e.stopPropagation();
+
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      document.onmousemove = ev => {
+        const angle = Math.atan2(ev.clientY - cy, ev.clientX - cx);
+        el.style.transform = `rotate(${angle * 180 / Math.PI}deg)`;
+      };
+
+      document.onmouseup = () => document.onmousemove = null;
+    };
   }
 
-  function applyTransform(el) {
-    el.style.transform =
-      `rotate(${el.dataset.rotation}deg) scale(${el.dataset.scaleX}, ${el.dataset.scaleY})`;
-  }
-
-  /* ================= MOUSE MOVE ================= */
-  document.onmousemove = e => {
-    if (!selectedElement) return;
-    const canvasRect = canvas.getBoundingClientRect();
-
-    if (isDragging) {
-      selectedElement.style.left =
-        e.clientX - canvasRect.left - offsetX + "px";
-      selectedElement.style.top =
-        e.clientY - canvasRect.top - offsetY + "px";
-    }
-
-    if (isResizing) {
-      selectedElement.dataset.scaleX =
-        Math.max(0.1, +selectedElement.dataset.scaleX + (e.clientX - startX) / 200);
-      selectedElement.dataset.scaleY =
-        Math.max(0.1, +selectedElement.dataset.scaleY + (e.clientY - startY) / 200);
-
-      startX = e.clientX;
-      startY = e.clientY;
-      applyTransform(selectedElement);
-    }
-
-    if (isRotating) {
-      const r = selectedElement.getBoundingClientRect();
-      const angle = Math.atan2(
-        e.clientY - (r.top + r.height / 2),
-        e.clientX - (r.left + r.width / 2)
-      ) * (180 / Math.PI);
-
-      selectedElement.dataset.rotation =
-        +selectedElement.dataset.rotation + (angle - startAngle);
-
-      startAngle = angle;
-      applyTransform(selectedElement);
-    }
-  };
-
-  document.onmouseup = () => {
-    isDragging = isResizing = isRotating = false;
-  };
-
-  /* ================= ADD ELEMENTS ================= */
-  document.getElementById("addTextBtn").onclick = () => {
+  /* ================= ADD TEXT ================= */
+  addTextBtn.onclick = () => {
     const el = document.createElement("div");
     el.className = "element text";
     el.innerText = "Double click to edit";
-    el.style.left = "120px";
-    el.style.top = "120px";
+    el.style.left = "100px";
+    el.style.top = "100px";
+    el.style.fontSize = (fontSizeInput.value || 24) + "px";
+    el.style.color = fontColorInput.value;
+    el.style.fontFamily = fontFamilySelect.value;
     el.ondblclick = () => el.contentEditable = true;
     el.onblur = () => el.contentEditable = false;
     makeSelectable(el);
     canvas.appendChild(el);
   };
 
-  document.getElementById("addImageBtn").onclick = () => imageInput.click();
+  /* ================= ADD IMAGE ================= */
+addImageBtn.onclick = () => imageInput.click();
 
-  imageInput.onchange = () => {
-    const file = imageInput.files[0];
-    if (!file) return;
-    const img = document.createElement("img");
-    img.src = URL.createObjectURL(file);
-    img.className = "element";
-    img.style.width = "200px";
-    img.style.left = "120px";
-    img.style.top = "120px";
-    makeSelectable(img);
-    canvas.appendChild(img);
-  };
+imageInput.onchange = () => {
+  const file = imageInput.files[0];
+  if (!file) return;
 
-  shapeSelect.onchange = e => {
+  const img = document.createElement("img");
+  img.src = URL.createObjectURL(file);
+
+  img.className = "element image";
+  img.style.position = "absolute";        // 🔥 REQUIRED
+  img.style.width = "200px";
+  img.style.left = "100px";
+  img.style.top = "100px";
+  img.style.pointerEvents = "auto";        // 🔥 REQUIRED
+  img.style.userSelect = "none";           // 🔥 REQUIRED
+  img.draggable = false;
+
+  makeSelectable(img);
+  canvas.appendChild(img);
+};
+
+
+  /* ================= SHAPES ================= */
+  shapeSelect.onchange = () => {
+    if (!shapeSelect.value) return;
+
     const el = document.createElement("div");
-    el.className = "element shape";
+    el.className = "element shape " + shapeSelect.value;
     el.style.left = "120px";
     el.style.top = "120px";
+    el.style.width = "120px";
+    el.style.height = "120px";
+    el.style.background = fontColorInput.value || "#3b82f6";
 
-    if (e.target.value === "rectangle")
-      el.style.cssText += "width:160px;height:100px;background:#6366f1";
-    if (e.target.value === "circle")
-      el.style.cssText += "width:120px;height:120px;border-radius:50%;background:#22c55e";
-    if (e.target.value === "line")
-      el.style.cssText += "width:180px;height:4px;background:black";
-    if (e.target.value === "rounded")
-      el.style.cssText += "width:160px;height:100px;border-radius:20px;background:#0ea5e9";
+    if (shapeSelect.value === "triangle") {
+      el.style.width = "0";
+      el.style.height = "0";
+      el.style.background = "transparent";
+      el.style.borderLeft = "60px solid transparent";
+      el.style.borderRight = "60px solid transparent";
+      el.style.borderBottom = "120px solid " + (fontColorInput.value || "#3b82f6");
+    }
 
     makeSelectable(el);
     canvas.appendChild(el);
+    shapeSelect.value = "";
+  };
+
+  /* ================= TEXT STYLES ================= */
+  boldBtn.onclick = () => {
+    if (!selectedElement) return;
+    selectedElement.style.fontWeight =
+      selectedElement.style.fontWeight === "bold" ? "normal" : "bold";
+  };
+
+  italicBtn.onclick = () => {
+    if (!selectedElement) return;
+    selectedElement.style.fontStyle =
+      selectedElement.style.fontStyle === "italic" ? "normal" : "italic";
+  };
+
+  underlineBtn.onclick = () => {
+    if (!selectedElement) return;
+    selectedElement.style.textDecoration =
+      selectedElement.style.textDecoration === "underline" ? "none" : "underline";
+  };
+
+  /* ================= DELETE ================= */
+  deleteBtn.onclick = () => {
+    if (!selectedElement) return;
+    selectedElement.remove();
+    selectedElement = null;
+  };
+
+  /* ================= SAVE / LOAD ================= */
+  saveBtn.onclick = () => {
+    localStorage.setItem("PIXELFORGE_SAVE", canvas.innerHTML);
+    alert("Design saved ✅");
+  };
+
+  loadBtn.onclick = () => {
+    const data = localStorage.getItem("PIXELFORGE_SAVE");
+    if (data) canvas.innerHTML = data;
   };
 
   /* ================= EXPORT ================= */
-  function exportDesign(type) {
-    html2canvas(canvas, { scale: 2 }).then(img => {
-      const imgData = img.toDataURL("image/png");
-      if (type === "png") {
-        const a = document.createElement("a");
-        a.href = imgData;
-        a.download = "pixelforge.png";
-        a.click();
-      }
-      if (type === "pdf") {
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ unit: "px", format: [canvas.offsetWidth, canvas.offsetHeight] });
-        pdf.addImage(imgData, "PNG", 0, 0);
-        pdf.save("pixelforge.pdf");
-      }
+  exportPngBtn.onclick = () => {
+    if (currentRole === "guest") return;
+    html2canvas(canvas).then(c => {
+      const a = document.createElement("a");
+      a.download = "design.png";
+      a.href = c.toDataURL();
+      a.click();
     });
+  };
+
+  exportPdfBtn.onclick = () => {
+    if (currentRole !== "pro") return;
+    html2canvas(canvas).then(c => {
+      const pdf = new jspdf.jsPDF("landscape", "px", [c.width, c.height]);
+      pdf.addImage(c.toDataURL(), "PNG", 0, 0);
+      pdf.save("design.pdf");
+    });
+  };
+
+  function disableAllExports() {
+    exportPngBtn.disabled = true;
+    exportPdfBtn.disabled = true;
   }
 
-  document.getElementById("exportPngBtn").onclick = () => {
-    if (firebase.auth().currentUser.isAnonymous) return alert("Login required");
-    exportDesign("png");
-  };
+  function enableBeginnerExports() {
+    exportPngBtn.disabled = false;
+    exportPdfBtn.disabled = true;
+  }
 
-  document.getElementById("exportPdfBtn").onclick = () => {
-    if (firebase.auth().currentUser.isAnonymous) return alert("Login required");
-    exportDesign("pdf");
-  };
+  function enableProExports() {
+    exportPngBtn.disabled = false;
+    exportPdfBtn.disabled = false;
+  }
+
+  function addGuestWatermark() {
+    const wm = document.createElement("div");
+    wm.className = "guest-watermark";
+    wm.innerText = "PixelForge • Guest";
+    canvas.appendChild(wm);
+  }
 
   /* ================= LOGOUT ================= */
-  document.getElementById("logoutBtn").onclick = () => firebase.auth().signOut();
+  logoutBtn.onclick = () => {
+    firebase.auth().signOut().then(() => location.href = "index.html");
+  };
 
-  /* ================= MOBILE MENU ================= */
-  const menuBtn = document.getElementById("mobileMenuBtn");
-  const toolbar = document.getElementById("toolbar");
+  /* ================= COLOR ================= */
+  fontColorInput.addEventListener("input", () => {
+    if (!selectedElement) return;
 
-  if (menuBtn && toolbar) {
-    const overlay = document.createElement("div");
-    overlay.className = "overlay";
-    document.body.appendChild(overlay);
+    if (selectedElement.classList.contains("text")) {
+      selectedElement.style.color = fontColorInput.value;
+    }
 
-    menuBtn.onclick = () => {
-      toolbar.classList.toggle("show");
-      overlay.classList.toggle("show");
-    };
-
-    overlay.onclick = () => {
-      toolbar.classList.remove("show");
-      overlay.classList.remove("show");
-    };
-  }
-
-  /* ================= HELPERS ================= */
-  function disableGuestExport() {
-    ["exportPngBtn", "exportPdfBtn"].forEach(id => {
-      const btn = document.getElementById(id);
-      if (btn) {
-        btn.disabled = true;
-        btn.style.opacity = "0.5";
+    if (selectedElement.classList.contains("shape")) {
+      if (selectedElement.classList.contains("triangle")) {
+        selectedElement.style.borderBottomColor = fontColorInput.value;
+      } else {
+        selectedElement.style.backgroundColor = fontColorInput.value;
       }
-    });
-  }
+    }
+  });
 
 });
 
@@ -313,7 +372,7 @@ document.addEventListener("DOMContentLoaded", () => {
 /* ================= LOGOUT ================= */
 // function logout() {
 //   localStorage.removeItem("loggedIn");
-//   window.location.href = "index.html";
-// }
+//    window.location.href = "index.html";
 
+// }
 

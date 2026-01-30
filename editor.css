@@ -12,19 +12,32 @@ body {
   overflow: hidden;
 }
 
-/* ================= MOBILE MENU BUTTON ================= */
+/* ================= MODE VARIABLES ================= */
+body.beginner {
+  --accent: #94a3b8;
+  --btn-bg: rgba(255,255,255,0.14);
+  --btn-text: #e5e7eb;
+}
+
+body.pro {
+  --accent: #22c55e;
+  --btn-bg: linear-gradient(135deg,#22c55e,#16a34a);
+  --btn-text: #022c22;
+}
+
+/* ================= HAMBURGER ================= */
 .mobile-menu-btn {
   display: none;
   position: fixed;
   top: 14px;
   left: 14px;
-  z-index: 3000;
-  background: linear-gradient(135deg, #7c3aed, #5b21b6);
+  z-index: 9999; /* ALWAYS ON TOP */
+  background: linear-gradient(135deg,#7c3aed,#5b21b6);
   color: white;
   font-size: 22px;
   border: none;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   cursor: pointer;
 }
 
@@ -32,8 +45,8 @@ body {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.45);
-  z-index: 2000;
+  background: rgba(0,0,0,0.5);
+  z-index: 9000;
   display: none;
 }
 
@@ -48,19 +61,57 @@ body {
   left: 0;
   width: 260px;
   height: 100vh;
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
-  padding: 16px;
+  background: linear-gradient(160deg,#4f46e5,#7c3aed);
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  z-index: 2500;
-  transition: transform 0.3s ease;
+  gap: 14px;
+  z-index: 9500;
+  transition: transform 0.35s ease;
+  overflow-y: auto;
+}
+
+/* ================= TOOLBAR HEADER ================= */
+.toolbar-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
 }
 
 .logo {
-  color: white;
-  text-align: center;
   font-size: 20px;
+  font-weight: 600;
+  color: white;
+}
+
+.user-info {
+  font-size: 12px;
+  color: #bbf7d0;
+}
+
+/* ================= MODE TOGGLE ================= */
+.mode-toggle {
+  display: flex;
+  gap: 6px;
+}
+
+.mode-toggle button {
+  flex: 1;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: rgba(255,255,255,0.25);
+  color: white;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.mode-toggle button.active {
+  background: white;
+  color: #4f46e5;
   font-weight: 600;
 }
 
@@ -77,18 +128,32 @@ body {
   height: 38px;
   border-radius: 10px;
   border: none;
-  background: rgba(255,255,255,0.18);
-  color: white;
+  background: var(--btn-bg);
+  color: var(--btn-text);
   font-size: 13px;
   cursor: pointer;
+  transition: all 0.25s ease;
 }
 
 .tools button:hover {
-  background: rgba(255,255,255,0.3);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.3);
 }
 
 .tools select option {
   color: black;
+}
+
+/* ================= LOCKED FEATURES ================= */
+.beginner .advanced {
+  background: rgba(255,255,255,0.1);
+  color: #9ca3af;
+  cursor: not-allowed;
+  filter: grayscale(1);
+}
+
+.beginner .advanced::after {
+  content: " 🔒";
 }
 
 /* ================= CANVAS CONTROLS ================= */
@@ -99,10 +164,11 @@ body {
   align-items: center;
   gap: 12px;
   padding: 0 18px;
-  background: rgba(2,6,23,0.9);
+  background: rgba(2,6,23,0.92);
   color: #c7d2fe;
 }
 
+/* ================= EDITOR AREA ================= */
 .editor-area {
   margin-left: 260px;
   height: calc(100vh - 56px);
@@ -128,57 +194,11 @@ body {
   cursor: move;
 }
 
-.text {
-  font-size: 24px;
-}
-
 .selected {
-  outline: 2px dashed #6366f1;
+  outline: 2px dashed var(--accent);
 }
 
-.resize-handle {
-  width: 12px;
-  height: 12px;
-  background: #6366f1;
-  position: absolute;
-  right: -6px;
-  bottom: -6px;
-  border-radius: 50%;
-}
-
-.rotate-handle {
-  width: 12px;
-  height: 12px;
-  background: #f59e0b;
-  position: absolute;
-  top: -18px;
-  left: 50%;
-  transform: translateX(-50%);
-  border-radius: 50%;
-}
-
-/* ================= BOTTOM BAR (MOBILE) ================= */
-.bottom-bar {
-  display: none;
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: rgba(15,23,42,0.95);
-  padding: 10px;
-  display: flex;
-  justify-content: space-around;
-  z-index: 1500;
-}
-
-.bottom-bar button {
-  background: none;
-  border: none;
-  color: white;
-  font-size: 13px;
-}
-
-/* ================= MOBILE MODE ================= */
+/* ================= MOBILE ================= */
 @media (max-width: 768px) {
 
   .mobile-menu-btn {
@@ -196,110 +216,137 @@ body {
   .canvas-controls {
     margin-left: 0;
     position: fixed;
-    bottom: 70px;
+    bottom: 80px;
     left: 50%;
     transform: translateX(-50%);
     border-radius: 12px;
+    z-index: 3000;
   }
 
   .editor-area {
     margin-left: 0;
-    padding: 14px;
+    padding: 16px;
   }
 
   #canvas {
     width: 100%;
     aspect-ratio: 16 / 10;
   }
-
-  .bottom-bar {
-    display: flex;
-  }
 }
 
-
-/* ================= MODE TOGGLE ================= */
-.mode-toggle {
-  display: flex;
-  gap: 6px;
-}
-
-.mode-toggle button {
-  flex: 1;
-  height: 34px;
-  border-radius: 8px;
-  border: none;
-  font-size: 13px;
-  cursor: pointer;
-  background: rgba(255,255,255,0.2);
-  color: white;
-}
-
-.mode-toggle button.active {
-  background: #22c55e;
-  color: #022c22;
-}
-
-/* Beginner restrictions */
-.beginner .rotate-handle {
-  display: none;
-}
-
-.beginner .advanced-only {
-  display: none;
-}
-
-
-/* ================= MODE TOGGLE ================= */
-.mode-toggle {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.mode-toggle button {
-  flex: 1;
-  background: rgba(255,255,255,0.2);
-  border: none;
-  color: white;
-  padding: 6px;
-  border-radius: 8px;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.mode-toggle button.active {
-  background: white;
-  color: #4f46e5;
-  font-weight: 600;
-}
-
-
-.guest-watermark {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 64px;
-  font-weight: bold;
-  color: rgba(228, 9, 9, 0.874);
-  pointer-events: none;
-  z-index: 1;
-}
-.user-info {
-  position: fixed;
-  top: 15px;
-  right: 20px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #333;
-}
+/* ================= GUEST WATERMARK ================= */
 .guest-watermark {
   position: absolute;
   bottom: 10px;
   right: 10px;
-  opacity: 0.4;
+  opacity: 0.35;
   font-size: 14px;
   pointer-events: none;
 }
+.element { position:absolute; cursor:move; }
+.selected { outline:2px dashed var(--accent); }
+
+.handle {
+  width:10px;height:10px;
+  background:#fff;
+  border:2px solid var(--accent);
+  position:absolute;
+}
+.handle.se { right:-6px; bottom:-6px; cursor:se-resize; }
+.handle.rotate {
+  top:-24px; left:50%;
+  transform:translateX(-50%);
+  border-radius:50%;
+  cursor:grab;
+}
+
+.shape.circle { border-radius:50%; }
+.shape.line { height:4px !important; }
+.shape.rounded { border-radius:16px; }
+.shape.triangle {
+  width:0 !important;height:0 !important;
+  background:none !important;
+  border-left:60px solid transparent;
+  border-right:60px solid transparent;
+  border-bottom:120px solid #3b82f6;
+}
+
+
+.shape.rectangle {}
+
+.shape.circle {
+  border-radius: 50%;
+}
+
+.shape.rounded {
+  border-radius: 20px;
+}
+
+.shape.line {
+  height: 6px !important;
+}
+
+.shape.triangle {
+  background: transparent !important;
+}
+
+/* ================= SELECTION OUTLINE ================= */
+.element.selected {
+  outline: 2px dashed #8b5cf6; /* Canva purple */
+  outline-offset: 4px;
+}
+
+/* ================= RESIZE HANDLES ================= */
+.handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #8b5cf6;
+  border-radius: 50%;
+  z-index: 1000;
+}
+
+.handle.nw { top: -6px; left: -6px; cursor: nwse-resize; }
+.handle.ne { top: -6px; right: -6px; cursor: nesw-resize; }
+.handle.sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
+.handle.se { bottom: -6px; right: -6px; cursor: nwse-resize; }
+
+/* ================= ROTATE HANDLE ================= */
+.handle.rotate {
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  cursor: grab;
+}
+
+
+.element {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.element.selected {
+  outline: 2px dashed purple;
+  outline-offset: 4px;
+}
+
+.handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: white;
+  border: 2px solid purple;
+  z-index: 9999;
+}
+
+/* Rotate handle */
+.handle.rotate {
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  cursor: grab;
+}
+
+
+
